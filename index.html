@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>KLE Radiology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0f1a;--surface:#111827;--surface2:#1a2233;--border:#1f2f47;--accent:#3b82f6;--accent2:#06b6d4;--gold:#f59e0b;--text:#e8edf5;--muted:#6b7a99;--success:#10b981;--danger:#ef4444;--radius:14px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(59,130,246,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.app{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 0 80px;}
+
+/* Header */
+.header{padding:22px 20px 14px;border-bottom:1px solid var(–border);display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(–accent),var(–accent2));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-family:‘DM Serif Display’,serif;font-size:17px;}
+.logo-sub{font-size:10px;color:var(–muted);letter-spacing:1.5px;text-transform:uppercase;}
+
+/* Tabs */
+.tabs{display:flex;padding:10px 20px;gap:8px;border-bottom:1px solid var(–border);}
+.tab{flex:1;padding:8px 4px;border-radius:8px;border:1px solid transparent;background:none;color:var(–muted);font-family:‘DM Sans’,sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(–surface2);border-color:var(–border);color:var(–text);}
+
+/* Panels */
+.panel{display:none;padding:20px;}
+.panel.active{display:block;}
+.section-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(–muted);margin-bottom:10px;font-weight:600;}
+
+/* Upload */
+.upload-zone{border:2px dashed var(–border);border-radius:var(–radius);padding:28px 20px;text-align:center;cursor:pointer;transition:all .25s;background:var(–surface);position:relative;overflow:hidden;}
+.upload-zone:active{border-color:var(–accent);background:rgba(59,130,246,.07);}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload-icon{font-size:30px;margin-bottom:8px;}
+.upload-title{font-size:15px;font-weight:600;margin-bottom:4px;}
+.upload-sub{font-size:12px;color:var(–muted);}
+.bill-preview{border-radius:var(–radius);overflow:hidden;border:1px solid var(–border);position:relative;display:none;}
+.bill-preview img{width:100%;display:block;max-height:190px;object-fit:cover;}
+.bill-preview-overlay{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.7);border-radius:8px;padding:4px 10px;font-size:11px;color:var(–accent2);}
+.bill-change{width:100%;padding:8px;background:var(–surface);border:1px solid var(–border);border-radius:8px;color:var(–muted);font-size:12px;cursor:pointer;margin-top:8px;font-family:‘DM Sans’,sans-serif;}
+
+/* Buttons */
+.btn-primary{width:100%;padding:14px;border-radius:var(–radius);background:linear-gradient(135deg,var(–accent),var(–accent2));border:none;color:#fff;font-family:‘DM Sans’,sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:opacity .2s;margin-top:14px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-primary:disabled{opacity:.4;}
+.btn-primary:active:not(:disabled){opacity:.85;}
+.btn-gold{width:100%;padding:15px;border-radius:var(–radius);background:var(–gold);border:none;color:#0a0f1a;font-family:‘DM Sans’,sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-gold:disabled{opacity:.35;}
+.btn-gold:active:not(:disabled){opacity:.85;}
+
+/* Fields */
+.fields-card{background:var(–surface);border:1px solid var(–border);border-radius:var(–radius);overflow:hidden;margin-top:14px;}
+.fields-header{padding:10px 14px;background:var(–surface2);border-bottom:1px solid var(–border);display:flex;align-items:center;justify-content:space-between;}
+.fields-header-title{font-size:12px;font-weight:600;color:var(–accent2);}
+.fields-header-edit{font-size:11px;color:var(–muted);cursor:pointer;padding:3px 8px;border:1px solid var(–border);border-radius:6px;}
+.field-row{display:flex;align-items:center;padding:9px 14px;border-bottom:1px solid var(–border);gap:10px;}
+.field-row:last-child{border-bottom:none;}
+.field-key{font-size:11px;color:var(–muted);min-width:88px;flex-shrink:0;}
+.field-val{font-size:13px;font-weight:500;flex:1;}
+.field-val input{width:100%;background:none;border:none;color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:13px;font-weight:500;border-bottom:1px solid var(–accent);padding-bottom:2px;outline:none;}
+
+/* Template checklist */
+.modality-group{margin-bottom:14px;}
+.modality-header{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.modality-badge{padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.badge-ct{background:rgba(239,68,68,.15);color:#f87171;}
+.badge-mri{background:rgba(59,130,246,.15);color:#60a5fa;}
+.badge-usg{background:rgba(16,185,129,.15);color:#34d399;}
+.badge-xray{background:rgba(245,158,11,.15);color:#fbbf24;}
+.badge-other{background:rgba(107,114,153,.15);color:#9ca3af;}
+.modality-count{font-size:10px;color:var(–muted);}
+
+.tpl-check-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(–surface);border:1px solid var(–border);border-radius:10px;margin-bottom:6px;cursor:pointer;transition:all .15s;user-select:none;}
+.tpl-check-item.selected{border-color:var(–accent);background:rgba(59,130,246,.08);}
+.tpl-check-item.selected .tpl-check-box{background:var(–accent);border-color:var(–accent);}
+.tpl-check-item.selected .tpl-check-label{color:var(–text);}
+.tpl-check-box{width:18px;height:18px;border-radius:5px;border:2px solid var(–border);background:var(–surface2);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;font-size:10px;color:#fff;}
+.tpl-check-label{font-size:13px;font-weight:500;flex:1;color:var(–muted);}
+.tpl-check-file{font-size:10px;color:var(–muted);margin-top:1px;font-family:monospace;}
+
+/* Consultant */
+.consultant-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+.consultant-btn{padding:10px 8px;border-radius:10px;border:1px solid var(–border);background:var(–surface);color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;text-align:center;line-height:1.4;}
+.consultant-btn.selected{border-color:var(–accent);background:rgba(59,130,246,.12);color:var(–accent2);}
+
+/* Status */
+.status-bar{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:13px;display:none;align-items:center;gap:8px;line-height:1.5;}
+.status-bar.show{display:flex;}
+.status-bar.loading{background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.2);color:var(–accent2);}
+.status-bar.success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.2);color:var(–success);}
+.status-bar.error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);color:var(–danger);}
+.spinner{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* Modal */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;display:none;align-items:flex-end;backdrop-filter:blur(4px);}
+.modal-backdrop.open{display:flex;}
+.modal{background:var(–surface);border-radius:20px 20px 0 0;width:100%;max-width:480px;margin:0 auto;padding:0 0 44px;max-height:92vh;overflow-y:auto;animation:slideUp .28s cubic-bezier(.34,1.2,.64,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(–border);border-radius:2px;margin:12px auto 0;}
+.modal-header{padding:14px 20px;border-bottom:1px solid var(–border);display:flex;align-items:flex-start;justify-content:space-between;}
+.modal-title{font-family:‘DM Serif Display’,serif;font-size:18px;}
+.modal-subtitle{font-size:11px;color:var(–muted);margin-top:3px;}
+.modal-close{width:30px;height:30px;border-radius:50%;background:var(–surface2);border:1px solid var(–border);color:var(–muted);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+/* Report counter in modal */
+.report-tabs{display:flex;gap:6px;padding:12px 20px;overflow-x:auto;border-bottom:1px solid var(–border);}
+.report-tab{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid var(–border);background:var(–surface2);color:var(–muted);white-space:nowrap;transition:all .15s;}
+.report-tab.active{background:var(–accent);border-color:var(–accent);color:#fff;}
+
+/* Doc preview */
+.preview-doc{margin:14px 20px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,.4);}
+.preview-doc-header{background:#eef2f7;border-bottom:2px solid #c8d4e4;padding:12px 14px;}
+.preview-doc-title{font-size:11px;font-weight:700;color:#1a2233;text-align:center;margin-bottom:10px;letter-spacing:.8px;text-transform:uppercase;}
+.preview-table{width:100%;border-collapse:collapse;}
+.preview-table td{border:1px solid #b8c8d8;padding:5px 8px;font-size:11px;color:#2d3748;vertical-align:middle;}
+.preview-table td.lbl{font-weight:700;color:#4a5568;background:#e2e8f0;width:28%;white-space:nowrap;}
+.preview-table td.val input{width:100%;border:none;background:#fffbeb;font-family:‘DM Sans’,sans-serif;font-size:11px;color:#1a202c;outline:none;padding:1px 2px;font-weight:600;}
+.preview-doc-body{padding:10px 14px;font-size:10px;color:#718096;line-height:1.8;border-bottom:1px solid #e2e8f0;background:#fff;font-style:italic;min-height:50px;}
+.preview-doc-footer{padding:10px 14px;background:#eef2f7;text-align:right;}
+.preview-consultant-name{font-size:12px;font-weight:700;color:#1a2233;}
+.preview-consultant-role{font-size:10px;color:#718096;margin-top:1px;}
+
+.edit-hint{margin:8px 20px;padding:8px 12px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);border-radius:8px;font-size:11px;color:var(–gold);display:flex;align-items:center;gap:6px;}
+
+.modal-actions{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px;}
+.btn-send{width:100%;padding:15px;border-radius:var(–radius);background:var(–success);border:none;color:#fff;font-family:‘DM Sans’,sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s;}
+.btn-send:disabled{opacity:.5;}
+.btn-send:active:not(:disabled){opacity:.85;}
+.btn-cancel-modal{width:100%;padding:11px;border-radius:var(–radius);background:none;border:1px solid var(–border);color:var(–muted);font-family:‘DM Sans’,sans-serif;font-size:13px;cursor:pointer;}
+
+/* Settings */
+.setting-section{margin-bottom:22px;}
+.setting-title{font-size:13px;font-weight:600;margin-bottom:10px;}
+.input-field{width:100%;padding:12px 14px;background:var(–surface);border:1px solid var(–border);border-radius:10px;color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:14px;outline:none;transition:border-color .2s;margin-bottom:8px;}
+.input-field:focus{border-color:var(–accent);}
+.input-field::placeholder{color:var(–muted);}
+.info-box{background:rgba(6,182,212,.08);border:1px solid rgba(6,182,212,.2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(–accent2);line-height:1.7;margin-bottom:14px;}
+.info-box strong{display:block;margin-bottom:4px;font-size:13px;}
+.info-box code{background:rgba(6,182,212,.15);border-radius:4px;padding:1px 5px;font-size:11px;font-family:monospace;}
+
+/* Settings template list */
+.settings-modality{margin-bottom:16px;}
+.settings-modality-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.stpl-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(–surface);border:1px solid var(–border);border-radius:9px;margin-bottom:6px;}
+.stpl-label{font-size:13px;font-weight:500;}
+.stpl-file{font-size:10px;color:var(–muted);font-family:monospace;margin-top:2px;}
+.stpl-del{color:var(–danger);font-size:15px;cursor:pointer;padding:4px;flex-shrink:0;}
+
+.add-tpl-form{background:var(–surface2);border:1px solid var(–border);border-radius:10px;padding:14px;margin-top:8px;display:none;}
+.add-tpl-form.open{display:block;}
+.form-row{display:flex;gap:8px;margin-top:8px;}
+.btn-add{padding:11px 14px;border-radius:10px;border:1px dashed var(–border);background:none;color:var(–muted);font-family:‘DM Sans’,sans-serif;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;}
+.btn-save{width:100%;padding:13px;border-radius:var(–radius);background:var(–success);border:none;color:#fff;font-family:‘DM Sans’,sans-serif;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;}
+.btn-save:active{opacity:.85;}
+
+.consultant-item{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;background:var(–surface);border:1px solid var(–border);border-radius:10px;margin-bottom:6px;}
+.consultant-name-text{font-size:13px;}
+.consultant-del{color:var(–danger);font-size:16px;cursor:pointer;padding:4px;}
+
+.select-field{width:100%;padding:12px 14px;background:var(–surface);border:1px solid var(–border);border-radius:10px;color:var(–text);font-family:‘DM Sans’,sans-serif;font-size:14px;outline:none;margin-bottom:8px;appearance:none;}
+.select-field:focus{border-color:var(–accent);}
+
+/* History */
+.history-item{background:var(–surface);border:1px solid var(–border);border-radius:var(–radius);padding:14px;margin-bottom:10px;}
+.history-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.history-name{font-size:14px;font-weight:600;}
+.history-time{font-size:11px;color:var(–muted);}
+.history-scan{font-size:12px;color:var(–accent2);margin-bottom:2px;}
+.history-consultant{font-size:11px;color:var(–muted);}
+.history-empty{text-align:center;color:var(–muted);font-size:13px;padding:40px 0;}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="logo-icon">🫁</div>
+    <div>
+      <div class="logo-text">KLE Radiology</div>
+      <div class="logo-sub">Report Generator</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('scan')" id="tab-scan">New Report</button>
+    <button class="tab" onclick="switchTab('history')" id="tab-history">History</button>
+    <button class="tab" onclick="switchTab('settings')" id="tab-settings">Setup</button>
+  </div>
+
+  <!-- SCAN PANEL -->
+
+  <div class="panel active" id="panel-scan">
+    <div class="section-label">Step 1 — Bill Photo</div>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="billFile" accept="image/*" onchange="handleBillUpload(event)">
+      <div class="upload-icon">📷</div>
+      <div class="upload-title">Photograph the Bill</div>
+      <div class="upload-sub">Tap to open camera or choose photo</div>
+    </div>
+    <div class="bill-preview" id="billPreview">
+      <img id="billImg" src="" alt="Bill">
+      <div class="bill-preview-overlay">✓ Uploaded</div>
+    </div>
+    <button class="bill-change" id="billChange" style="display:none" onclick="resetBill()">↩ Use different photo</button>
+    <button class="btn-primary" id="extractBtn" onclick="extractDetails()" disabled>✨ Extract Patient Details</button>
+    <div class="status-bar" id="extractStatus"></div>
+
+```
+<div id="fieldsSection" style="display:none;">
+  <div class="fields-card">
+    <div class="fields-header">
+      <span class="fields-header-title">Extracted Details</span>
+      <span class="fields-header-edit" onclick="toggleEdit()" id="editToggle">✏️ Edit</span>
+    </div>
+    <div id="fieldRows"></div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <div class="section-label" style="margin-bottom:0;">Step 2 — Select Templates</div>
+      <span style="font-size:10px;color:var(--muted);">Tick all scans to report</span>
+    </div>
+    <div id="templateChecklist"></div>
+  </div>
+
+  <div style="margin-top:20px;">
+    <div class="section-label">Step 3 — Assign Consultant</div>
+    <div class="consultant-grid" id="consultantGrid"></div>
+  </div>
+
+  <button class="btn-gold" id="previewBtn" onclick="openPreview()" disabled>
+    👁 Preview &amp; Send
+  </button>
+  <div class="status-bar" id="scanStatus"></div>
+</div>
+```
+
+  </div>
+
+  <!-- HISTORY PANEL -->
+
+  <div class="panel" id="panel-history">
+    <div class="section-label">Recent Reports</div>
+    <div id="historyList"></div>
+  </div>
+
+  <!-- SETTINGS PANEL -->
+
+  <div class="panel" id="panel-settings">
+    <div class="info-box">
+      <strong>How this works</strong>
+      Templates stay in a Google Drive folder called <code>Radiology Templates</code>.
+      The Apps Script fetches the right file, fills placeholders, and emails it.
+    </div>
+
+```
+<div class="setting-section">
+  <div class="setting-title">📧 Google Apps Script</div>
+  <input class="input-field" id="gasUrl" placeholder="Web App URL" type="url">
+  <input class="input-field" id="driveFolderUrl" placeholder="Google Drive Folder URL or ID" type="url">
+  <input class="input-field" id="emailTo" placeholder="Destination email address" type="email">
+</div>
+
+<div class="setting-section">
+  <div class="setting-title">📁 Templates</div>
+  <div class="info-box">
+    <strong>Add placeholders to each .doc in Google Docs:</strong>
+    <code>{{PATIENT_NAME}}</code> <code>{{AGE}}</code> <code>{{PHONE}}</code>
+    <code>{{IP_OP_NO}}</code> <code>{{SCAN_NO}}</code> <code>{{REF_DOCTOR}}</code>
+    <code>{{DATE}}</code> <code>{{CONSULTANT}}</code>
+  </div>
+  <div id="settingsTemplateList"></div>
+  <button class="btn-add" onclick="toggleAddTpl()" style="width:100%;border-style:solid;background:var(--surface2);border-color:var(--border);color:var(--text);margin-top:4px;">+ Add Template</button>
+  <div class="add-tpl-form" id="addTplForm">
+    <input class="input-field" id="tplLabel" placeholder="Label (e.g. CT Abdomen Plain + Contrast)">
+    <input class="input-field" id="tplFile" placeholder="Exact filename in Drive (e.g. ABDOMEN_PLAIN_AND_CONTRAST_male.doc)">
+    <input class="input-field" id="tplKeyword" placeholder="Keyword for auto-match (e.g. abdomen)">
+    <select class="select-field" id="tplModality">
+      <option value="CT">CT</option>
+      <option value="MRI">MRI</option>
+      <option value="USG">USG</option>
+      <option value="X-Ray">X-Ray</option>
+      <option value="Other">Other</option>
+    </select>
+    <div class="form-row">
+      <button class="btn-add" onclick="addTemplate()" style="flex:1;border-style:solid;background:var(--accent);color:#fff;border-color:var(--accent);">✓ Add</button>
+      <button class="btn-add" onclick="toggleAddTpl()" style="flex:0.5;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="setting-section">
+  <div class="setting-title">👨‍⚕️ Consultants</div>
+  <div id="consultantList"></div>
+  <div style="display:flex;gap:8px;margin-top:6px;">
+    <input class="input-field" id="newConsultant" placeholder="Dr. Name" style="margin:0;flex:1;">
+    <button class="btn-add" onclick="addConsultant()" style="border-style:solid;background:var(--surface2);border-color:var(--border);color:var(--text);">+ Add</button>
+  </div>
+</div>
+
+<button class="btn-save" onclick="saveSettings()">✓ Save Settings</button>
+<div class="status-bar" id="settingsStatus" style="margin-top:10px;"></div>
+```
+
+  </div>
+</div>
+
+<!-- PREVIEW MODAL -->
+
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Review Reports</div>
+        <div class="modal-subtitle" id="modalSubtitle">Tap yellow fields to edit before sending</div>
+      </div>
+      <button class="modal-close" onclick="closePreview()">✕</button>
+    </div>
+    <div class="report-tabs" id="reportTabs"></div>
+    <div class="edit-hint">✏️ Edits here apply to all reports being sent</div>
+    <div class="preview-doc">
+      <div class="preview-doc-header">
+        <div class="preview-doc-title" id="pvDocTitle">RADIOLOGY REPORT</div>
+        <table class="preview-table" id="pvTable"></table>
+      </div>
+      <div class="preview-doc-body" id="pvBody">[Report body — unchanged from template]</div>
+      <div class="preview-doc-footer">
+        <div class="preview-consultant-name" id="pvConsultant"></div>
+        <div class="preview-consultant-role">RADIOLOGIST</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <div class="status-bar" id="modalStatus" style="margin-top:0;"></div>
+      <button class="btn-send" id="btnSend" onclick="sendAllReports()">✉️ Send All Reports</button>
+      <button class="btn-cancel-modal" onclick="closePreview()">↩ Go back &amp; edit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MODALITIES = ['CT','MRI','USG','X-Ray','Other'];
+const MODALITY_COLORS = {CT:'badge-ct',MRI:'badge-mri',USG:'badge-usg','X-Ray':'badge-xray',Other:'badge-other'};
+const MODALITY_ICONS = {CT:'🔬',MRI:'🧲',USG:'🔊','X-Ray':'☢️',Other:'📄'};
+
+let state = {
+  billDataUrl:null, extractedFields:{}, editMode:false,
+  selectedTemplates:new Set(), selectedConsultant:null,
+  currentPreviewIdx:0,
+  settings:{gasUrl:'',emailTo:'',driveFolderUrl:'',consultants:[],templates:[]},
+  history:[]
+};
+
+const FIELDS=[
+  {key:'patientName',label:'Patient Name'},
+  {key:'age',label:'Age / Sex'},
+  {key:'phone',label:'Phone'},
+  {key:'refDoctor',label:'Ref. Doctor'},
+  {key:'ipOpNo',label:'IP/OP No.'},
+  {key:'scanNo',label:'Scan No.'},
+  {key:'scanType',label:'Scan Type'},
+  {key:'date',label:'Date'},
+];
+
+function init(){
+  try{
+    const s=localStorage.getItem('kle_rad_v6');
+    if(s){const p=JSON.parse(s);state.settings={...state.settings,...p.settings};state.history=p.history||[];}
+  }catch(e){}
+  renderSettings();renderConsultantGrid();renderChecklist();renderHistory();
+}
+function save(){
+  localStorage.setItem('kle_rad_v6',JSON.stringify({settings:state.settings,history:state.history}));
+}
+function switchTab(t){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='history')renderHistory();
+}
+
+/* Bill */
+function handleBillUpload(e){
+  const file=e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    state.billDataUrl=ev.target.result;
+    document.getElementById('billPreview').style.display='block';
+    document.getElementById('billImg').src=state.billDataUrl;
+    document.getElementById('uploadZone').style.display='none';
+    document.getElementById('billChange').style.display='block';
+    document.getElementById('extractBtn').disabled=false;
+    document.getElementById('fieldsSection').style.display='none';
+    state.extractedFields={};state.selectedTemplates=new Set();
+    showStatus('extractStatus','','');
+  };
+  r.readAsDataURL(file);
+}
+function resetBill(){
+  state.billDataUrl=null;state.extractedFields={};state.selectedTemplates=new Set();
+  document.getElementById('billPreview').style.display='none';
+  document.getElementById('uploadZone').style.display='block';
+  document.getElementById('billChange').style.display='none';
+  document.getElementById('extractBtn').disabled=true;
+  document.getElementById('fieldsSection').style.display='none';
+  document.getElementById('billFile').value='';
+  showStatus('extractStatus','','');
+}
+
+/* AI Extract */
+async function extractDetails(){
+  document.getElementById('extractBtn').disabled=true;
+  showStatus('extractStatus','loading','Reading bill with AI...');
+  try{
+    const base64=state.billDataUrl.split(',')[1];
+    const mediaType=state.billDataUrl.split(';')[0].split(':')[1];
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:1000,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:mediaType,data:base64}},
+          {type:'text',text:'You are reading a hospital radiology bill or referral slip from India. Extract and return ONLY valid JSON, no markdown:\n{"patientName":"full name","age":"e.g. 45Y / M","phone":"phone or empty","refDoctor":"referring doctor","ipOpNo":"IP or OP number","scanNo":"MRI/CT/USG number","scanType":"all scan types listed e.g. CT Abdomen Plain and Contrast, USG Abdomen","date":"DD/MM/YYYY"}\nUse empty string for missing fields. Return ONLY the JSON.'}
+        ]}]
+      })
+    });
+    const data=await res.json();
+    const text=data.content.map(i=>i.text||'').join('');
+    state.extractedFields=JSON.parse(text.replace(/```json|```/g,'').trim());
+    state.editMode=false;
+    renderFields();
+    document.getElementById('fieldsSection').style.display='block';
+    showStatus('extractStatus','success','Details extracted — review below');
+    autoSelectTemplates();
+    renderConsultantGrid();
+    checkReady();
+  }catch(err){
+    showStatus('extractStatus','error','Extraction failed. Check connection and try again.');
+    document.getElementById('extractBtn').disabled=false;
+  }
+}
+
+/* Fields */
+function renderFields(){
+  const c=document.getElementById('fieldRows');c.innerHTML='';
+  document.getElementById('editToggle').textContent=state.editMode?'✓ Done':'✏️ Edit';
+  FIELDS.forEach(({key,label})=>{
+    const val=state.extractedFields[key]||'';
+    const row=document.createElement('div');row.className='field-row';
+    row.innerHTML=`<div class="field-key">${label}</div><div class="field-val">${
+      state.editMode
+        ?`<input type="text" value="${val.replace(/"/g,'&quot;')}" oninput="state.extractedFields['${key}']=this.value;checkReady();">`
+        :val||'<span style="color:var(--muted)">—</span>'
+    }</div>`;
+    c.appendChild(row);
+  });
+}
+function toggleEdit(){state.editMode=!state.editMode;renderFields();}
+
+/* Template checklist */
+function autoSelectTemplates(){
+  const scanType=(state.extractedFields.scanType||'').toLowerCase();
+  state.selectedTemplates=new Set();
+  state.settings.templates.forEach((t,i)=>{
+    if(t.keyword&&scanType.includes(t.keyword.toLowerCase()))state.selectedTemplates.add(i);
+  });
+  renderChecklist();
+}
+
+function renderChecklist(){
+  const container=document.getElementById('templateChecklist');
+  if(!container)return;
+  container.innerHTML='';
+  if(!state.settings.templates.length){
+    container.innerHTML='<div style="color:var(--muted);font-size:12px;">No templates added yet — go to Setup</div>';
+    return;
+  }
+
+  // Group by modality
+  MODALITIES.forEach(mod=>{
+    const modTemplates=state.settings.templates
+      .map((t,i)=>({...t,idx:i}))
+      .filter(t=>t.modality===mod);
+    if(!modTemplates.length)return;
+
+    // Sort: selected first, then alphabetical
+    modTemplates.sort((a,b)=>{
+      const aS=state.selectedTemplates.has(a.idx)?0:1;
+      const bS=state.selectedTemplates.has(b.idx)?0:1;
+      if(aS!==bS)return aS-bS;
+      return a.label.localeCompare(b.label);
+    });
+
+    const group=document.createElement('div');
+    group.className='modality-group';
+    const selectedCount=[...state.selectedTemplates].filter(i=>state.settings.templates[i]?.modality===mod).length;
+    group.innerHTML=`
+      <div class="modality-header">
+        <span class="modality-badge ${MODALITY_COLORS[mod]}">${MODALITY_ICONS[mod]} ${mod}</span>
+        ${selectedCount?`<span class="modality-count">${selectedCount} selected</span>`:''}
+      </div>`;
+
+    modTemplates.forEach(t=>{
+      const sel=state.selectedTemplates.has(t.idx);
+      const item=document.createElement('div');
+      item.className='tpl-check-item'+(sel?' selected':'');
+      item.innerHTML=`
+        <div class="tpl-check-box">${sel?'✓':''}</div>
+        <div style="flex:1;">
+          <div class="tpl-check-label">${t.label}</div>
+          <div class="tpl-check-file">${t.file}</div>
+        </div>`;
+      item.onclick=()=>{
+        if(state.selectedTemplates.has(t.idx))state.selectedTemplates.delete(t.idx);
+        else state.selectedTemplates.add(t.idx);
+        renderChecklist();checkReady();
+      };
+      group.appendChild(item);
+    });
+    container.appendChild(group);
+  });
+}
+
+/* Consultants */
+function renderConsultantGrid(){
+  const grid=document.getElementById('consultantGrid');
+  if(!grid)return;
+  grid.innerHTML='';
+  if(!state.settings.consultants.length){
+    grid.innerHTML='<div style="color:var(--muted);font-size:12px;grid-column:span 2;">Add consultants in Setup tab</div>';
+    return;
+  }
+  state.settings.consultants.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className='consultant-btn'+(state.selectedConsultant===i?' selected':'');
+    btn.textContent=c;
+    btn.onclick=()=>{state.selectedConsultant=i;renderConsultantGrid();checkReady();};
+    grid.appendChild(btn);
+  });
+}
+
+function checkReady(){
+  document.getElementById('previewBtn').disabled=
+    !(state.selectedTemplates.size>0&&state.selectedConsultant!==null&&Object.keys(state.extractedFields).length>0);
+}
+
+/* Preview Modal */
+function openPreview(){
+  const consultant=state.settings.consultants[state.selectedConsultant];
+  const f=state.extractedFields;
+  const today=todayStr();
+
+  // Build report tabs
+  const selected=[...state.selectedTemplates].map(i=>state.settings.templates[i]);
+  const tabsEl=document.getElementById('reportTabs');
+  tabsEl.innerHTML=selected.map((t,i)=>`
+    <div class="report-tab${i===0?' active':''}" onclick="switchPreviewTab(${i})" id="rtab-${i}">${t.label}</div>
+  `).join('');
+  document.getElementById('modalSubtitle').textContent=
+    selected.length>1?`${selected.length} reports — review each tab`:'Review before sending';
+
+  state.currentPreviewIdx=0;
+  renderPreviewDoc(0);
+  showStatus('modalStatus','','');
+  document.getElementById('btnSend').disabled=false;
+  const sendLabel=selected.length>1?`✉️ Send All ${selected.length} Reports`:'✉️ Send Report';
+  document.getElementById('btnSend').textContent=sendLabel;
+  document.getElementById('previewModal').classList.add('open');
+}
+
+function switchPreviewTab(i){
+  state.currentPreviewIdx=i;
+  document.querySelectorAll('.report-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  renderPreviewDoc(i);
+}
+
+function renderPreviewDoc(idx){
+  const selected=[...state.selectedTemplates].map(i=>state.settings.templates[i]);
+  const t=selected[idx];
+  const consultant=state.settings.consultants[state.selectedConsultant];
+  const f=state.extractedFields;
+  const today=todayStr();
+
+  document.getElementById('pvDocTitle').textContent=(t.label).toUpperCase()+' REPORT';
+  document.getElementById('pvConsultant').textContent=consultant;
+  document.getElementById('pvBody').innerHTML=`<em>${t.label}</em><br><br>[Report body — unchanged from template]`;
+
+  const rows=[
+    ['IP/OP No.','ipOpNo','Date','date'],
+    ['Patient','patientName','Age / Sex','age'],
+    ['Ref. Doctor','refDoctor','Scan No.','scanNo'],
+    ['Phone','phone','Scan Type','scanType'],
+  ];
+  document.getElementById('pvTable').innerHTML=rows.map(([l1,k1,l2,k2])=>`
+    <tr>
+      <td class="lbl">${l1}</td>
+      <td class="val"><input value="${(f[k1]||'').replace(/"/g,'&quot;')}" oninput="state.extractedFields['${k1}']=this.value" placeholder="${l1}"></td>
+      <td class="lbl">${l2}</td>
+      <td class="val"><input value="${(f[k2]||today).replace(/"/g,'&quot;')}" oninput="state.extractedFields['${k2}']=this.value" placeholder="${l2}"></td>
+    </tr>`).join('');
+}
+
+function closePreview(){document.getElementById('previewModal').classList.remove('open');}
+
+/* Send */
+async function sendAllReports(){
+  const btn=document.getElementById('btnSend');
+  btn.disabled=true;
+  const selected=[...state.selectedTemplates].map(i=>state.settings.templates[i]);
+  const consultant=state.settings.consultants[state.selectedConsultant];
+  const f=state.extractedFields;
+  const today=todayStr();
+
+  let sent=0,failed=0;
+  for(let s=0;s<selected.length;s++){
+    const t=selected[s];
+    showStatus('modalStatus','loading',`Sending ${s+1} of ${selected.length}: ${t.label}...`);
+
+    const nameParts=(f.patientName||'Patient').trim().split(/\s+/);
+    const filename=[nameParts[0],nameParts.slice(1).join('_'),t.label.replace(/\s+/g,'_')].filter(Boolean).join('_')+'.docx';
+
+    const payload={
+      templateFile:t.file,
+      to:state.settings.emailTo,
+      subject:`Radiology Report — ${filename}`,
+      body:`New report.\n\nPatient: ${f.patientName||''}\nScan: ${t.label}\nConsultant: ${consultant}\nRef. Doctor: ${f.refDoctor||''}\nIP/OP No: ${f.ipOpNo||''}\nScan No: ${f.scanNo||''}\nDate: ${f.date||today}`,
+      filename,
+      driveFolderUrl:state.settings.driveFolderUrl,
+      patientName:f.patientName||'',age:f.age||'',phone:f.phone||'',
+      refDoctor:f.refDoctor||'',ipOpNo:f.ipOpNo||'',scanNo:f.scanNo||'',
+      scanType:t.label,date:f.date||today,consultant
+    };
+
+    try{
+      const res=await fetch(state.settings.gasUrl,{method:'POST',body:JSON.stringify(payload)});
+      const result=await res.json();
+      if(result.status!=='success')throw new Error(result.message||'Script error');
+      sent++;
+      state.history.unshift({
+        id:Date.now(),patientName:f.patientName,scanType:t.label,
+        consultant,filename,timestamp:new Date().toISOString()
+      });
+    }catch(err){
+      failed++;
+      console.warn('Failed:',t.label,err.message);
+    }
+  }
+
+  if(state.history.length>100)state.history.length=100;
+  save();
+
+  if(failed===0)showStatus('modalStatus','success',`✓ All ${sent} report${sent>1?'s':''} sent successfully!`);
+  else if(sent===0)showStatus('modalStatus','error',`✗ All reports failed. Check Apps Script URL.`);
+  else showStatus('modalStatus','error',`⚠ ${sent} sent, ${failed} failed. Check Setup.`);
+
+  if(failed>0)btn.disabled=false;
+}
+
+/* History */
+function renderHistory(){
+  const list=document.getElementById('historyList');
+  if(!state.history.length){list.innerHTML='<div class="history-empty">No reports sent yet</div>';return;}
+  list.innerHTML=state.history.map(h=>`
+    <div class="history-item">
+      <div class="history-top">
+        <div class="history-name">${h.patientName||'Unknown'}</div>
+        <div class="history-time">${formatTime(h.timestamp)}</div>
+      </div>
+      <div class="history-scan">${h.scanType||''}</div>
+      <div class="history-consultant">Under: ${h.consultant||''}</div>
+    </div>`).join('');
+}
+
+/* Settings */
+function renderSettings(){
+  document.getElementById('gasUrl').value=state.settings.gasUrl||'';
+  document.getElementById('driveFolderUrl').value=state.settings.driveFolderUrl||'';
+  document.getElementById('emailTo').value=state.settings.emailTo||'';
+  renderConsultantList();renderSettingsTemplates();
+}
+
+function renderSettingsTemplates(){
+  const el=document.getElementById('settingsTemplateList');el.innerHTML='';
+  MODALITIES.forEach(mod=>{
+    const modTpls=state.settings.templates.map((t,i)=>({...t,idx:i})).filter(t=>t.modality===mod);
+    if(!modTpls.length)return;
+    const sec=document.createElement('div');sec.className='settings-modality';
+    sec.innerHTML=`<div class="settings-modality-header"><span class="modality-badge ${MODALITY_COLORS[mod]}">${MODALITY_ICONS[mod]} ${mod}</span></div>`+
+      modTpls.map(t=>`
+        <div class="stpl-item">
+          <div style="flex:1;">
+            <div class="stpl-label">${t.label}</div>
+            <div class="stpl-file">${t.file}</div>
+          </div>
+          <div class="stpl-del" onclick="removeTemplate(${t.idx})">✕</div>
+        </div>`).join('');
+    el.appendChild(sec);
+  });
+}
+
+function toggleAddTpl(){
+  const f=document.getElementById('addTplForm');
+  f.classList.toggle('open');
+  if(f.classList.contains('open')){
+    document.getElementById('tplLabel').value='';
+    document.getElementById('tplFile').value='';
+    document.getElementById('tplKeyword').value='';
+    document.getElementById('tplModality').value='CT';
+  }
+}
+
+function addTemplate(){
+  const label=document.getElementById('tplLabel').value.trim();
+  const file=document.getElementById('tplFile').value.trim();
+  const keyword=document.getElementById('tplKeyword').value.trim();
+  const modality=document.getElementById('tplModality').value;
+  if(!label||!file)return;
+  state.settings.templates.push({label,file,keyword,modality});
+  toggleAddTpl();renderSettingsTemplates();
+}
+
+function removeTemplate(i){
+  state.settings.templates.splice(i,1);
+  state.selectedTemplates=new Set([...state.selectedTemplates].filter(x=>x!==i).map(x=>x>i?x-1:x));
+  renderSettingsTemplates();renderChecklist();
+}
+
+function renderConsultantList(){
+  document.getElementById('consultantList').innerHTML=
+    state.settings.consultants.length
+      ?state.settings.consultants.map((c,i)=>`
+          <div class="consultant-item">
+            <div class="consultant-name-text">${c}</div>
+            <div class="consultant-del" onclick="removeConsultant(${i})">✕</div>
+          </div>`).join('')
+      :'<div style="color:var(--muted);font-size:12px;margin-bottom:8px;">None added yet</div>';
+}
+
+function addConsultant(){
+  const inp=document.getElementById('newConsultant');
+  const val=inp.value.trim();if(!val)return;
+  state.settings.consultants.push(val);inp.value='';
+  renderConsultantList();renderConsultantGrid();
+}
+function removeConsultant(i){
+  state.settings.consultants.splice(i,1);
+  if(state.selectedConsultant===i)state.selectedConsultant=null;
+  renderConsultantList();renderConsultantGrid();
+}
+
+function saveSettings(){
+  state.settings.gasUrl=document.getElementById('gasUrl').value.trim();
+  state.settings.driveFolderUrl=document.getElementById('driveFolderUrl').value.trim();
+  state.settings.emailTo=document.getElementById('emailTo').value.trim();
+  save();
+  showStatus('settingsStatus','success','Settings saved!');
+  setTimeout(()=>showStatus('settingsStatus','',''),2500);
+}
+
+/* Utils */
+function todayStr(){return new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'2-digit',year:'numeric'});}
+function formatTime(iso){
+  const d=new Date(iso);
+  return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'})+' · '+d.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+function showStatus(id,type,msg){
+  const el=document.getElementById(id);
+  el.className='status-bar'+(type?' show '+type:'');
+  el.innerHTML=type==='loading'?`<div class="spinner"></div><span>${msg}</span>`:`<span>${msg}</span>`;
+}
+
+init();
+</script>
+
+</body>
+</html>
